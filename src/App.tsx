@@ -1,149 +1,94 @@
-﻿import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+﻿import { lazy, Suspense, type ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
-import MainWorkspace from "./components/views/MainWorkspace";
 import BranchSetupPage from "./features/auth/pages/BranchSetupPage";
-import PickupMapCanvas from "./features/onboarding/components/PickupMapCanvas";
-const PickupLocationPage = lazy(
-  () => import("./features/onboarding/pages/PickupLocationPage")
-);
-
-const OperatingHoursPage = lazy(
-  () => import("./features/onboarding/pages/OperatingHoursPage")
-);
-
-const TodayPage = lazy(
-() => import("./features/workspace/today/TodayPage")
-);
-import { todayPreviewGateway } from "./features/workspace/today/todayPreviewGateway";
-
-const OrdersPage = lazy(
-() => import("./features/workspace/orders/OrdersPage")
-);
-import { ordersPreviewGateway } from "./features/workspace/orders/ordersPreviewGateway";
-
-const CatalogPage = lazy(
-  () => import("./features/workspace/catalog/CatalogPage")
-);
-import { catalogPreviewGateway } from "./features/workspace/catalog/catalogPreviewGateway";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RestaurantSetupPage from "./features/auth/pages/RestaurantSetupPage";
 import SignUpPage from "./features/auth/pages/SignUpPage";
-import { startLiveSimulation } from "./stores/useCraveStore";
+import { catalogPreviewGateway } from "./features/workspace/catalog/catalogPreviewGateway";
+import { ordersPreviewGateway } from "./features/workspace/orders/ordersPreviewGateway";
+import { todayPreviewGateway } from "./features/workspace/today/todayPreviewGateway";
+
+const PickupLocationPage = lazy(
+  () => import("./features/onboarding/pages/PickupLocationPage")
+);
+const OperatingHoursPage = lazy(
+  () => import("./features/onboarding/pages/OperatingHoursPage")
+);
+const TodayPage = lazy(() => import("./features/workspace/today/TodayPage"));
+const OrdersPage = lazy(() => import("./features/workspace/orders/OrdersPage"));
+const CatalogPage = lazy(
+  () => import("./features/workspace/catalog/CatalogPage")
+);
+
+function Loading({ label }: { label: string }) {
+  return (
+    <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
+      {label}
+    </div>
+  );
+}
+
+function Lazy({ label, children }: { label: string; children: ReactNode }) {
+  return <Suspense fallback={<Loading label={label} />}>{children}</Suspense>;
+}
 
 function App() {
-return (
+  return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-
-        <Route
-          path="/map-react-test"
-          element={
-            <main className="relative h-[100dvh] w-full">
-              <PickupMapCanvas />
-            </main>
-          }
-        />
         <Route path="/signup" element={<SignUpPage />} />
-        <Route
-          path="/onboarding/restaurant"
-          element={<RestaurantSetupPage />}
-        />
-        <Route
-          path="/onboarding/branch"
-          element={<BranchSetupPage />}
-        />
+
+        <Route path="/onboarding/restaurant" element={<RestaurantSetupPage />} />
+        <Route path="/onboarding/branch" element={<BranchSetupPage />} />
         <Route
           path="/onboarding/pickup"
           element={
-            <Suspense
-              fallback={
-                <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
-                  Loading pickup map...
-                </div>
-              }
-            >
+            <Lazy label="Loading pickup map...">
               <PickupLocationPage />
-            </Suspense>
+            </Lazy>
           }
         />
-
         <Route
           path="/onboarding/hours"
           element={
-            <Suspense
-              fallback={
-                <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
-                  Loading branch setup...
-                </div>
-              }
-            >
+            <Lazy label="Loading branch setup...">
               <OperatingHoursPage />
-            </Suspense>
+            </Lazy>
           }
         />
 
         <Route
-          path="/workspace/today-preview"
+          path="/today"
           element={
-            <Suspense
-              fallback={
-                <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
-                  Loading Today...
-                </div>
-              }
-            >
+            <Lazy label="Loading Today...">
               <TodayPage gateway={todayPreviewGateway} />
-            </Suspense>
+            </Lazy>
           }
         />
-
         <Route
-          path="/workspace/orders-preview"
+          path="/orders"
           element={
-            <Suspense
-              fallback={
-                <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
-                  Loading Orders...
-                </div>
-              }
-            >
+            <Lazy label="Loading Orders...">
               <OrdersPage gateway={ordersPreviewGateway} />
-            </Suspense>
+            </Lazy>
           }
         />
-
         <Route
-          path="/workspace/catalog-preview"
+          path="/catalog"
           element={
-            <Suspense
-              fallback={
-                <div className="grid min-h-[100dvh] place-items-center bg-background text-sm text-muted-foreground">
-                  Loading Catalog...
-                </div>
-              }
-            >
+            <Lazy label="Loading Catalog...">
               <CatalogPage gateway={catalogPreviewGateway} />
-            </Suspense>
+            </Lazy>
           }
         />
 
-        <Route
-          path="*"
-          element={
-            <div className="min-h-screen bg-background text-foreground">
-              <MainWorkspace />
-            </div>
-          }
-        />
+        <Route path="/" element={<Navigate to="/today" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
 
 export default App;
-
-
-
-
