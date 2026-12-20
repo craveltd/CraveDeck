@@ -43,6 +43,11 @@ type VendorOnboardingDraftData = {
 
   operatingSchedule:
     BranchOperatingScheduleEntry[];
+
+  payoutBankCode: string;
+  payoutBankName: string;
+  payoutAccountNumber: string;
+  payoutAccountName: string;
 };
 
 type VendorOnboardingDraftState =
@@ -80,6 +85,13 @@ type VendorOnboardingDraftState =
         BranchOperatingScheduleEntry[]
     ) => void;
 
+    setPayoutAccount: (details: {
+      bankCode: string;
+      bankName: string;
+      accountNumber: string;
+      accountName: string;
+    }) => void;
+
     reset: () => void;
   };
 
@@ -97,6 +109,11 @@ const initialState: VendorOnboardingDraftData = {
   pickupInstructions: "",
 
   operatingSchedule: [],
+
+  payoutBankCode: "",
+  payoutBankName: "",
+  payoutAccountNumber: "",
+  payoutAccountName: "",
 };
 
 export const useVendorOnboardingDraft =
@@ -159,6 +176,19 @@ export const useVendorOnboardingDraft =
             operatingSchedule,
           }),
 
+        setPayoutAccount: ({
+          bankCode,
+          bankName,
+          accountNumber,
+          accountName,
+        }) =>
+          set({
+            payoutBankCode: bankCode,
+            payoutBankName: bankName,
+            payoutAccountNumber: accountNumber,
+            payoutAccountName: accountName,
+          }),
+
         reset: () =>
           set({
             ...initialState,
@@ -193,6 +223,15 @@ export const useVendorOnboardingDraft =
 
           operatingSchedule:
             state.operatingSchedule,
+
+          payoutBankCode:
+            state.payoutBankCode,
+          payoutBankName:
+            state.payoutBankName,
+          payoutAccountNumber:
+            state.payoutAccountNumber,
+          payoutAccountName:
+            state.payoutAccountName,
         }),
       }
     )

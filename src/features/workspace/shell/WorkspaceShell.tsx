@@ -15,6 +15,8 @@ import type {
   ReactNode,
 } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import craveMark from "../../../assets/crave-mark-white.png";
 
 export type WorkspaceDestination =
@@ -43,6 +45,12 @@ type WorkspaceShellProps = {
   onNotificationsClick?: () => void;
   onHelpClick?: () => void;
   onProfileClick?: () => void;
+};
+
+const NAVIGATION_ROUTES: Partial<Record<WorkspaceDestination, string>> = {
+  today: "/today",
+  orders: "/orders",
+  catalog: "/catalog",
 };
 
 const NAVIGATION: {
@@ -186,6 +194,15 @@ export default function WorkspaceShell({
   onHelpClick,
   onProfileClick,
 }: WorkspaceShellProps) {
+  const navigate = useNavigate();
+
+  function navigationHandler(destination: WorkspaceDestination) {
+    if (onNavigate) return () => onNavigate(destination);
+
+    const to = NAVIGATION_ROUTES[destination];
+    return to ? () => navigate(to) : undefined;
+  }
+
   return (
     <div className="grid min-h-[100dvh] grid-cols-[112px_minmax(0,1fr)] bg-[var(--crave-white)] text-[var(--crave-black)]">
       <aside className="sticky top-0 flex h-[100dvh] flex-col items-center bg-[var(--crave-black)] px-[10px] py-5 text-white">
@@ -212,11 +229,7 @@ export default function WorkspaceShell({
                 active={active === key}
                 label={label}
                 icon={icon}
-                onClick={
-                  onNavigate
-                    ? () => onNavigate(key)
-                    : undefined
-                }
+                onClick={navigationHandler(key)}
               />
             )
           )}

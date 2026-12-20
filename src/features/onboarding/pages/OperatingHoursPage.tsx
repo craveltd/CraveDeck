@@ -308,6 +308,7 @@ export default function OperatingHoursPage() {
 
     setError("");
     setIsSaved(true);
+    navigate("/onboarding/payout");
   }
 
   return (

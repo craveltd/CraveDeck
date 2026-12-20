@@ -288,6 +288,7 @@ export default function PickupLocationPage() {
 
     setError("");
     setIsConfirmed(true);
+    navigate("/onboarding/hours");
   }
 
   return (

@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import BranchSetupPage from "./features/auth/pages/BranchSetupPage";
@@ -6,6 +6,7 @@ import LoginPage from "./features/auth/pages/LoginPage";
 import RestaurantSetupPage from "./features/auth/pages/RestaurantSetupPage";
 import SignUpPage from "./features/auth/pages/SignUpPage";
 import { catalogPreviewGateway } from "./features/workspace/catalog/catalogPreviewGateway";
+import { payoutPreviewGateway } from "./features/onboarding/services/payoutPreviewGateway";
 import { ordersPreviewGateway } from "./features/workspace/orders/ordersPreviewGateway";
 import { todayPreviewGateway } from "./features/workspace/today/todayPreviewGateway";
 
@@ -14,6 +15,9 @@ const PickupLocationPage = lazy(
 );
 const OperatingHoursPage = lazy(
   () => import("./features/onboarding/pages/OperatingHoursPage")
+);
+const PayoutAccountPage = lazy(
+  () => import("./features/onboarding/pages/PayoutAccountPage")
 );
 const TodayPage = lazy(() => import("./features/workspace/today/TodayPage"));
 const OrdersPage = lazy(() => import("./features/workspace/orders/OrdersPage"));
@@ -55,6 +59,15 @@ function App() {
           element={
             <Lazy label="Loading branch setup...">
               <OperatingHoursPage />
+            </Lazy>
+          }
+        />
+
+        <Route
+          path="/onboarding/payout"
+          element={
+            <Lazy label="Loading payout setup...">
+              <PayoutAccountPage gateway={payoutPreviewGateway} />
             </Lazy>
           }
         />
