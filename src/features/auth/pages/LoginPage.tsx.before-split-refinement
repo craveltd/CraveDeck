@@ -1,0 +1,204 @@
+﻿import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+
+export default function LoginPage() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="grid min-h-screen lg:grid-cols-[0.92fr_1.08fr]">
+        <section className="flex min-h-screen flex-col px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
+          <header className="flex items-center gap-3">
+            <div className="font-semibold tracking-[-0.04em]">
+              <span className="text-xl">CRAVE</span>
+              <span className="ml-2 text-sm font-medium text-muted-foreground">
+                Deck
+              </span>
+            </div>
+          </header>
+
+          <div className="flex flex-1 items-center">
+            <div className="w-full max-w-[430px] py-14">
+              <div className="mb-10">
+                <p className="mb-3 text-sm font-medium text-muted-foreground">
+                  Welcome back
+                </p>
+
+                <h1 className="max-w-md text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
+                  Your restaurant is waiting.
+                </h1>
+
+                <p className="mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
+                  Sign in to see what needs your attention today.
+                </p>
+              </div>
+
+              <form className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="identity"
+                    className="mb-2 block text-sm font-medium"
+                  >
+                    Email or phone
+                  </label>
+
+                  <input
+                    id="identity"
+                    name="identity"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="you@restaurant.com"
+                    className="h-12 w-full rounded-xl border border-border bg-card px-4 text-sm outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/10"
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label
+                      htmlFor="password"
+                      className="text-sm font-medium"
+                    >
+                      Password
+                    </label>
+
+                    <button
+                      type="button"
+                      className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+
+                  <div className="relative">
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className="h-12 w-full rounded-xl border border-border bg-card px-4 pr-12 text-sm outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/10"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((current) => !current)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:bg-surface-interactive hover:text-foreground"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                >
+                  Enter Crave Deck
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+
+              <div className="mt-8 border-t border-border-subtle pt-6">
+                <p className="text-sm text-muted-foreground">
+                  Opening a restaurant on Crave?{" "}
+                  <button
+                    type="button"
+                    className="font-semibold text-foreground underline decoration-border underline-offset-4"
+                  >
+                    Create your business
+                  </button>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <footer className="pb-2 text-xs text-muted-foreground">
+            Crave Deck
+          </footer>
+        </section>
+
+        <section className="relative hidden overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+          <div className="p-12 xl:p-16">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium">Uyo Plaza</span>
+              <span className="text-primary-foreground/55">7:42 PM</span>
+            </div>
+          </div>
+
+          <div className="px-12 pb-12 xl:px-16 xl:pb-16">
+            <p className="mb-4 text-sm text-primary-foreground/55">
+              Dinner rush
+            </p>
+
+            <div className="mb-12 grid max-w-lg grid-cols-3 gap-7">
+              <div>
+                <div className="text-4xl font-semibold tracking-[-0.04em]">
+                  9
+                </div>
+                <div className="mt-1 text-sm text-primary-foreground/55">
+                  preparing
+                </div>
+              </div>
+
+              <div>
+                <div className="text-4xl font-semibold tracking-[-0.04em]">
+                  2
+                </div>
+                <div className="mt-1 text-sm text-primary-foreground/55">
+                  ready
+                </div>
+              </div>
+
+              <div>
+                <div className="text-4xl font-semibold tracking-[-0.04em]">
+                  3
+                </div>
+                <div className="mt-1 text-sm text-primary-foreground/55">
+                  riders inbound
+                </div>
+              </div>
+            </div>
+
+            <div className="max-w-xl border-t border-primary-foreground/15 pt-7">
+              <div className="mb-6 flex items-start justify-between gap-8">
+                <div>
+                  <div className="text-xs font-medium text-primary-foreground/45">
+                    CRV-4821
+                  </div>
+                  <div className="mt-2 text-lg font-medium">
+                    Jollof Rice × 2 · Grilled Chicken
+                  </div>
+                  <div className="mt-1 text-sm text-primary-foreground/55">
+                    Preparing · about 6 min left
+                  </div>
+                </div>
+
+                <span className="shrink-0 text-sm text-primary-foreground/60">
+                  ₦12,400
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 text-sm">
+                <span className="h-2 w-2 rounded-full bg-primary-foreground" />
+                Rider arriving in about 5 min
+              </div>
+            </div>
+
+            <p className="mt-14 max-w-sm text-2xl font-medium leading-9 tracking-[-0.03em]">
+              Run the restaurant.
+              <br />
+              Crave keeps up around you.
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

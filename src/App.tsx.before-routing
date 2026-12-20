@@ -1,0 +1,17 @@
+import { useEffect } from "react";
+import MainWorkspace from "./components/views/MainWorkspace";
+import { startLiveSimulation } from "./stores/useCraveStore";
+
+function App() {
+  useEffect(() => {
+    startLiveSimulation();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-sand text-charcoal">
+      <MainWorkspace />
+    </div>
+  );
+}
+
+export default App;

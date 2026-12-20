@@ -1,0 +1,113 @@
+﻿import {
+  Map,
+  NavigationControl,
+  setWorkerUrl,
+} from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-csp-worker.js?url";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import { useEffect, useRef } from "react";
+
+setWorkerUrl(workerUrl);
+
+const MAP_STYLE_URL =
+  import.meta.env.VITE_CRAVE_MAP_STYLE_URL ??
+  ("https://" + "tiles.openfreemap.org/styles/liberty");
+
+const DEFAULT_CENTER: [number, number] = [
+  7.019668,
+  4.844559,
+];
+
+export type PickupMapCoordinate = {
+  latitude: number;
+  longitude: number;
+};
+
+type PickupMapCanvasProps = {
+  focusLocation?: PickupMapCoordinate | null;
+};
+
+export default function PickupMapCanvas({
+  focusLocation = null,
+}: PickupMapCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<Map | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+
+    if (!container || mapRef.current) {
+      return;
+    }
+
+    const initialCenter: [number, number] = focusLocation
+      ? [focusLocation.longitude, focusLocation.latitude]
+      : DEFAULT_CENTER;
+
+    const map = new Map({
+      container,
+      style: MAP_STYLE_URL,
+      center: initialCenter,
+      zoom: focusLocation ? 17 : 13,
+      attributionControl: {},
+    });
+
+    map.addControl(
+      new NavigationControl({
+        showCompass: false,
+      }),
+      "top-right"
+    );
+
+    mapRef.current = map;
+
+    const resizeObserver = new ResizeObserver(() => {
+      map.resize();
+    });
+
+    resizeObserver.observe(container);
+
+    requestAnimationFrame(() => {
+      map.resize();
+    });
+
+    return () => {
+      resizeObserver.disconnect();
+      mapRef.current = null;
+      map.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map || !focusLocation) {
+      return;
+    }
+
+    map.easeTo({
+      center: [
+        focusLocation.longitude,
+        focusLocation.latitude,
+      ],
+      zoom: 17,
+      duration: 700,
+    });
+  }, [focusLocation]);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-label="Pickup location map"
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        minWidth: 0,
+        minHeight: 0,
+      }}
+    />
+  );
+}

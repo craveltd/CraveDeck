@@ -1,0 +1,113 @@
+﻿export type CatalogItemAvailability =
+  | "AVAILABLE"
+  | "UNAVAILABLE";
+
+export type CatalogItemMedia = {
+  mediaId: string;
+
+  /**
+   * Resolved display URL supplied by the Catalog read model.
+   * Storage/provider details do not belong in the component.
+   */
+  imageUrl: string;
+
+  alt: string;
+
+  /**
+   * Normalized focal point selected by the vendor.
+   * 0 = start, 0.5 = center, 1 = end.
+   *
+   * Crave surfaces can crop the same photograph differently
+   * without losing the part of the food the vendor intended
+   * to remain visually important.
+   */
+  focalPoint?: {
+    x: number;
+    y: number;
+  };
+};
+
+export type CatalogItemSummary = {
+  itemId: string;
+  name: string;
+  description?: string;
+
+  priceMinor: number;
+  currencyCode: string;
+
+  categoryId: string;
+  categoryName: string;
+
+  availability: CatalogItemAvailability;
+
+  media?: CatalogItemMedia;
+
+  preparationEstimateMinutes?: number;
+
+  /**
+   * Present only when the branch exposes station complexity
+   * for this item.
+   */
+  fulfilmentStation?: {
+    stationId: string;
+    stationName: string;
+  };
+};
+
+export type CatalogCategorySummary = {
+  categoryId: string;
+  name: string;
+  itemCount: number;
+};
+
+export type CatalogSnapshot = {
+  categories: CatalogCategorySummary[];
+  items: CatalogItemSummary[];
+};
+
+export type CatalogImageUpload = {
+  file: File;
+  alt: string;
+
+  focalPoint?: {
+    x: number;
+    y: number;
+  };
+};
+
+export type CreateCatalogItemInput = {
+  name: string;
+  description?: string;
+
+  priceMinor: number;
+  currencyCode: string;
+
+  categoryId: string;
+
+  preparationEstimateMinutes?: number;
+
+  fulfilmentStationId?: string;
+};
+
+export interface CatalogGateway {
+  load(): Promise<CatalogSnapshot>;
+
+  createItem(
+    input: CreateCatalogItemInput
+  ): Promise<{ itemId: string }>;
+
+  setAvailability(
+    itemId: string,
+    availability: CatalogItemAvailability
+  ): Promise<void>;
+
+  uploadItemImage(
+    itemId: string,
+    upload: CatalogImageUpload
+  ): Promise<CatalogItemMedia>;
+
+  removeItemImage(
+    itemId: string,
+    mediaId: string
+  ): Promise<void>;
+}

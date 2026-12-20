@@ -1,0 +1,382 @@
+﻿import {
+  AlertCircle,
+  Bike,
+  Check,
+  Clock3,
+  RefreshCw,
+  Store,
+  UtensilsCrossed,
+} from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+import type {
+  TodayGateway,
+  TodayOrderSummary,
+  TodaySnapshot,
+} from "./todayGateway";
+
+type TodayPageProps = {
+  gateway: TodayGateway;
+};
+
+function pageStory(snapshot: TodaySnapshot) {
+  if (snapshot.awaitingDecisionCount === 1) {
+    return "One order is waiting on you.";
+  }
+
+  if (snapshot.awaitingDecisionCount > 1) {
+    return `${snapshot.awaitingDecisionCount} orders are waiting on you.`;
+  }
+
+  if (
+    snapshot.preparingCount > 0 ||
+    snapshot.readyForPickupCount > 0
+  ) {
+    return "The kitchen is moving.";
+  }
+
+  return "You're clear for now.";
+}
+
+function orderState(order: TodayOrderSummary) {
+  if (order.attention === "AWAITING_VENDOR_DECISION") {
+    return "Needs decision";
+  }
+
+  if (order.attention === "PREPARATION_NEEDS_ATTENTION") {
+    return "Needs attention";
+  }
+
+  if (order.attention === "READY_FOR_PICKUP") {
+    return "Ready for pickup";
+  }
+
+  if (order.preparationEstimateMinutes !== undefined) {
+    return "Preparing";
+  }
+
+  return "In motion";
+}
+
+function OrderContext({
+  order,
+}: {
+  order: TodayOrderSummary;
+}) {
+  if (order.riderSummary) {
+    return (
+      <span className="flex items-center gap-2">
+        <Bike
+          className="h-3.5 w-3.5"
+          strokeWidth={1.8}
+        />
+        {order.riderSummary}
+      </span>
+    );
+  }
+
+  if (order.preparationEstimateMinutes !== undefined) {
+    return (
+      <span className="flex items-center gap-2">
+        <Clock3
+          className="h-3.5 w-3.5"
+          strokeWidth={1.8}
+        />
+        about {order.preparationEstimateMinutes} min
+      </span>
+    );
+  }
+
+  if (order.attention) {
+    return (
+      <span className="flex items-center gap-2">
+        <AlertCircle
+          className="h-3.5 w-3.5"
+          strokeWidth={1.8}
+        />
+        Decision needed
+      </span>
+    );
+  }
+
+  return null;
+}
+
+function OrderRow({
+  order,
+  priority = false,
+}: {
+  order: TodayOrderSummary;
+  priority?: boolean;
+}) {
+  return (
+    <article
+      className={[
+        "grid gap-3 py-5 sm:grid-cols-[125px_minmax(0,1fr)_auto] sm:items-center sm:gap-6",
+        priority
+          ? "border-y border-[var(--crave-silver-200)] bg-[var(--crave-silver-50)] px-5 sm:px-6"
+          : "border-t border-[var(--crave-silver-200)]",
+      ].join(" ")}
+    >
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.06em] text-[var(--crave-silver-600)]">
+          {order.reference}
+        </p>
+
+        <p className="mt-1 text-[11px] font-semibold text-[var(--crave-black)]">
+          {orderState(order)}
+        </p>
+      </div>
+
+      <p className="min-w-0 truncate text-[15px] font-semibold tracking-[-0.015em] text-[var(--crave-black)]">
+        {order.itemSummary}
+      </p>
+
+      <div className="text-xs font-medium text-[var(--crave-silver-600)] sm:text-right">
+        <OrderContext order={order} />
+      </div>
+    </article>
+  );
+}
+
+export default function TodayPage({
+  gateway,
+}: TodayPageProps) {
+  const [snapshot, setSnapshot] =
+    useState<TodaySnapshot | null>(null);
+
+  const [error, setError] =
+    useState("");
+
+  const [isLoading, setIsLoading] =
+    useState(true);
+
+  const loadToday = useCallback(async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const nextSnapshot =
+        await gateway.load();
+
+      setSnapshot(nextSnapshot);
+    } catch {
+      setSnapshot(null);
+      setError(
+        "Today couldn't refresh. Your workspace is still here."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, [gateway]);
+
+  useEffect(() => {
+    void loadToday();
+  }, [loadToday]);
+
+  if (isLoading) {
+    return (
+      <main className="grid min-h-[100dvh] place-items-center bg-[var(--crave-white)] px-6 text-[var(--crave-black)]">
+        <div className="flex items-center gap-3 text-sm font-medium text-[var(--crave-silver-600)]">
+          <RefreshCw
+            className="h-4 w-4 animate-spin"
+            strokeWidth={1.8}
+          />
+          Getting today ready.
+        </div>
+      </main>
+    );
+  }
+
+  if (!snapshot || error) {
+    return (
+      <main className="grid min-h-[100dvh] place-items-center bg-[var(--crave-white)] px-6 text-[var(--crave-black)]">
+        <div className="max-w-sm">
+          <AlertCircle
+            className="h-5 w-5"
+            strokeWidth={1.8}
+          />
+
+          <h1 className="mt-5 text-2xl font-semibold tracking-[-0.04em]">
+            Today didn't refresh.
+          </h1>
+
+          <p className="mt-2 text-sm leading-6 text-[var(--crave-silver-600)]">
+            {error}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => void loadToday()}
+            className="mt-6 h-11 bg-[var(--crave-black)] px-5 text-sm font-semibold text-[var(--crave-white)] transition-opacity duration-150 hover:opacity-90"
+          >
+            Try again
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-[100dvh] bg-[var(--crave-white)] text-[var(--crave-black)]">
+      <header className="flex items-center justify-between border-b border-[var(--crave-silver-200)] px-6 py-5 sm:px-10 lg:px-16 xl:px-20">
+        <div className="flex items-baseline gap-2">
+          <span className="text-lg font-bold tracking-[-0.045em]">
+            CRAVE
+          </span>
+
+          <span className="text-xs font-semibold text-[var(--crave-silver-600)]">
+            Deck
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-[10px] border border-[var(--crave-silver-200)] bg-[var(--crave-silver-50)] px-3 py-2 text-xs font-semibold">
+          <Store
+            className="h-3.5 w-3.5"
+            strokeWidth={1.8}
+          />
+
+          <span>{snapshot.branch.branchName}</span>
+
+          <span
+            aria-hidden="true"
+            className={[
+              "h-1.5 w-1.5 rounded-full",
+              snapshot.branch.canReceiveOrders
+                ? "bg-[var(--success)]"
+                : "bg-[var(--warning)]",
+            ].join(" ")}
+          />
+
+          <span className="text-[var(--crave-silver-600)]">
+            {snapshot.branch.operatingLabel}
+          </span>
+        </div>
+      </header>
+
+      <div className="px-6 pb-20 pt-12 sm:px-10 lg:px-16 lg:pt-16 xl:px-20">
+        <section className="max-w-[860px]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--crave-silver-600)]">
+            {snapshot.branch.canReceiveOrders ? (
+              <>
+                <Check
+                  className="h-3.5 w-3.5"
+                  strokeWidth={1.8}
+                />
+                Open for orders
+              </>
+            ) : (
+              <>
+                <AlertCircle
+                  className="h-3.5 w-3.5"
+                  strokeWidth={1.8}
+                />
+                Orders paused
+              </>
+            )}
+          </div>
+
+          <p className="mt-6 text-sm font-semibold text-[var(--crave-silver-600)]">
+            Today
+          </p>
+
+          <h1 className="mt-2 max-w-[760px] text-[44px] font-semibold leading-[1.02] tracking-[-0.055em] sm:text-[58px]">
+            {pageStory(snapshot)}
+          </h1>
+
+          <div className="mt-9 flex flex-wrap items-baseline gap-x-8 gap-y-3 border-y border-[var(--crave-silver-200)] py-5">
+            <p className="text-sm text-[var(--crave-silver-600)]">
+              <strong className="mr-1.5 text-xl font-semibold text-[var(--crave-black)]">
+                {snapshot.preparingCount}
+              </strong>
+              preparing
+            </p>
+
+            <p className="text-sm text-[var(--crave-silver-600)]">
+              <strong className="mr-1.5 text-xl font-semibold text-[var(--crave-black)]">
+                {snapshot.readyForPickupCount}
+              </strong>
+              ready
+            </p>
+
+            <p className="text-sm text-[var(--crave-silver-600)]">
+              <strong className="mr-1.5 text-xl font-semibold text-[var(--crave-black)]">
+                {snapshot.ridersInboundCount}
+              </strong>
+              riders inbound
+            </p>
+          </div>
+        </section>
+
+        <section className="mt-14 max-w-[980px]">
+          <div className="mb-5 flex items-center gap-2">
+            <AlertCircle
+              className="h-4 w-4"
+              strokeWidth={1.8}
+            />
+
+            <h2 className="text-sm font-semibold">
+              Waiting on you
+            </h2>
+          </div>
+
+          {snapshot.attentionOrders.length > 0 ? (
+            <div className="space-y-3">
+              {snapshot.attentionOrders.map(
+                (order) => (
+                  <OrderRow
+                    key={order.orderId}
+                    order={order}
+                    priority
+                  />
+                )
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 border-y border-[var(--crave-silver-200)] bg-[var(--crave-silver-50)] px-5 py-5 text-sm">
+              <Check
+                className="h-4 w-4"
+                strokeWidth={1.8}
+              />
+              Nothing is waiting on you.
+            </div>
+          )}
+        </section>
+
+        <section className="mt-16 max-w-[980px]">
+          <div className="mb-5 flex items-center gap-2">
+            <UtensilsCrossed
+              className="h-4 w-4"
+              strokeWidth={1.8}
+            />
+
+            <h2 className="text-sm font-semibold">
+              Moving now
+            </h2>
+          </div>
+
+          {snapshot.activeOrders.length > 0 ? (
+            <div>
+              {snapshot.activeOrders.map(
+                (order) => (
+                  <OrderRow
+                    key={order.orderId}
+                    order={order}
+                  />
+                )
+              )}
+            </div>
+          ) : (
+            <p className="border-t border-[var(--crave-silver-200)] py-5 text-sm text-[var(--crave-silver-600)]">
+              No active orders right now.
+            </p>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

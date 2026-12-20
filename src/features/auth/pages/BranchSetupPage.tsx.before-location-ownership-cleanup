@@ -1,0 +1,297 @@
+﻿import {
+  ArrowLeft,
+  ArrowRight,
+  LocateFixed,
+  MapPin,
+  Search,
+  Store,
+} from "lucide-react";
+import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { useVendorOnboardingDraft } from "../../onboarding/state/useVendorOnboardingDraft";
+import AuthExperiencePanel from "../components/AuthExperiencePanel";
+
+export default function BranchSetupPage() {
+  const navigate = useNavigate();
+
+  const savedBranchName = useVendorOnboardingDraft(
+    (state) => state.branchName
+  );
+  const savedBranchAddress = useVendorOnboardingDraft(
+    (state) => state.branchAddress
+  );
+  const savedBranchLocation = useVendorOnboardingDraft(
+    (state) => state.branchLocation
+  );
+  const savedBranchLocationSource = useVendorOnboardingDraft(
+    (state) => state.branchLocationSource
+  );
+
+  const setBranchIdentity = useVendorOnboardingDraft(
+    (state) => state.setBranchIdentity
+  );
+  const setBranchLocation = useVendorOnboardingDraft(
+    (state) => state.setBranchLocation
+  );
+
+  const [branchName, setBranchName] = useState(savedBranchName);
+  const [address, setAddress] = useState(savedBranchAddress);
+
+  const [locationStatus, setLocationStatus] = useState(() => {
+    if (
+      savedBranchLocation &&
+      savedBranchLocationSource === "device"
+    ) {
+      return "Current location captured.";
+    }
+
+    return "";
+  });
+
+  const [isLocating, setIsLocating] = useState(false);
+  const [error, setError] = useState("");
+
+  function useCurrentLocation() {
+    setError("");
+
+    if (!navigator.geolocation) {
+      setLocationStatus(
+        "Location is not available in this browser. Enter the branch address instead."
+      );
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationStatus("Finding your location...");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setBranchLocation(
+          {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracyMeters: position.coords.accuracy,
+          },
+          "device"
+        );
+
+        const accuracy = Math.round(position.coords.accuracy);
+
+        setLocationStatus(
+          `Current location captured · accuracy about ${accuracy} m`
+        );
+        setIsLocating(false);
+      },
+      (geolocationError) => {
+        setIsLocating(false);
+
+        switch (geolocationError.code) {
+          case geolocationError.PERMISSION_DENIED:
+            setLocationStatus(
+              "Location permission is blocked. Allow it in your browser or enter the branch address manually."
+            );
+            break;
+
+          case geolocationError.POSITION_UNAVAILABLE:
+            setLocationStatus(
+              "Your device could not determine its location. Try again or enter the branch address manually."
+            );
+            break;
+
+          case geolocationError.TIMEOUT:
+            setLocationStatus(
+              "Finding your location took too long. Try again or enter the branch address manually."
+            );
+            break;
+
+          default:
+            setLocationStatus(
+              "We could not get your location. Enter the branch address manually."
+            );
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 30000,
+      }
+    );
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!branchName.trim()) {
+      setError("Give this branch a name.");
+      return;
+    }
+
+    if (!address.trim() && !savedBranchLocation) {
+      setError("Add the branch address or use your current location.");
+      return;
+    }
+
+    setError("");
+
+    setBranchIdentity({
+      branchName: branchName.trim(),
+      branchAddress: address.trim(),
+    });
+
+    navigate("/onboarding/pickup");
+  }
+
+  return (
+    <main className="min-h-[100dvh] bg-background text-foreground">
+      <div className="grid min-h-[100dvh] lg:grid-cols-[0.88fr_1.12fr]">
+        <section className="relative flex min-h-[100dvh] flex-col border-r border-border px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
+          <header className="flex items-center justify-between">
+            <div className="flex items-baseline gap-2">
+              <span className="text-lg font-bold tracking-[-0.045em]">
+                CRAVE
+              </span>
+
+              <span className="text-xs font-semibold text-muted-foreground">
+                Deck
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("/onboarding/restaurant")}
+              className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back
+            </button>
+          </header>
+
+          <div className="flex flex-1 items-center">
+            <div className="w-full max-w-[440px] py-12">
+              <div className="mb-8">
+                <div className="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-surface-subtle">
+                  <MapPin className="h-5 w-5" />
+                </div>
+
+                <h1 className="text-[42px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[50px]">
+                  Your first branch.
+                </h1>
+
+                <p className="mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
+                  Where should riders come for pickup?
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="branch-name"
+                    className="mb-2 block text-sm font-semibold"
+                  >
+                    Branch name
+                  </label>
+
+                  <div className="relative">
+                    <Store className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+                    <input
+                      id="branch-name"
+                      value={branchName}
+                      onChange={(event) =>
+                        setBranchName(event.target.value)
+                      }
+                      type="text"
+                      placeholder="e.g. Uyo Plaza"
+                      className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="branch-address"
+                    className="mb-2 block text-sm font-semibold"
+                  >
+                    Branch address
+                  </label>
+
+                  <div className="relative">
+                    <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+                    <input
+                      id="branch-address"
+                      value={address}
+                      onChange={(event) =>
+                        setAddress(event.target.value)
+                      }
+                      type="text"
+                      placeholder="Search or type the address"
+                      autoComplete="street-address"
+                      className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                    />
+                  </div>
+                </div>
+
+                <div className="relative py-1">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-border" />
+                  </div>
+
+                  <div className="relative flex justify-center">
+                    <span className="bg-background px-3 text-xs text-muted-foreground">
+                      or
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={useCurrentLocation}
+                  disabled={isLocating}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold transition hover:bg-surface-interactive disabled:cursor-wait disabled:opacity-60"
+                >
+                  <LocateFixed className="h-4 w-4" />
+                  {isLocating
+                    ? "Finding your location..."
+                    : "Use my current location"}
+                </button>
+
+                {locationStatus && (
+                  <p
+                    aria-live="polite"
+                    className="text-sm leading-5 text-muted-foreground"
+                  >
+                    {locationStatus}
+                  </p>
+                )}
+
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                >
+                  Confirm pickup on map
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <footer className="flex items-center justify-between pb-1 text-[11px] text-muted-foreground">
+            <span>Crave Deck</span>
+            <span>Branch setup</span>
+          </footer>
+        </section>
+
+        <AuthExperiencePanel />
+      </div>
+    </main>
+  );
+}
+

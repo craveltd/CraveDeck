@@ -1,0 +1,90 @@
+﻿export type VendorOrderDecision =
+  | "AWAITING_VENDOR_DECISION"
+  | "ACCEPTED"
+  | "REJECTED";
+
+export type VendorOrderPreparation =
+  | "NOT_STARTED"
+  | "PREPARING"
+  | "READY_FOR_PICKUP";
+
+export type VendorOrderRiderState =
+  | "UNASSIGNED"
+  | "ASSIGNED"
+  | "PICKED_UP";
+
+export type VendorOrderStationProgress =
+  | "PENDING"
+  | "PREPARING"
+  | "READY";
+
+export type VendorOrderStationSummary = {
+  stationId: string;
+  stationName: string;
+  progress: VendorOrderStationProgress;
+};
+
+export type VendorOrderItemMedia = {
+  catalogItemId?: string;
+  itemName: string;
+  quantity: number;
+
+  /**
+   * Media supplied by the order read model.
+   * Deck must not fetch the current live Catalog image
+   * to reinterpret an existing order.
+   */
+  imageUrl?: string;
+
+  imageAlt?: string;
+};
+
+export type VendorOrderActions = {
+  canAccept: boolean;
+  canReject: boolean;
+  canStartPreparation: boolean;
+  canMarkReady: boolean;
+};
+
+export type VendorOrderSummary = {
+  orderId: string;
+  reference: string;
+  placedAt: string;
+  itemSummary: string;
+  itemCount: number;
+
+  /**
+   * Recognition-oriented item media for operational surfaces.
+   * Empty or image-less entries must degrade gracefully.
+   */
+  items: VendorOrderItemMedia[];
+
+  decision: VendorOrderDecision;
+  preparation: VendorOrderPreparation;
+
+  rider: {
+    state: VendorOrderRiderState;
+    summary?: string;
+  };
+
+  stations?: VendorOrderStationSummary[];
+
+  actions: VendorOrderActions;
+};
+
+export type VendorOrdersSnapshot = {
+  awaitingDecision: VendorOrderSummary[];
+  preparing: VendorOrderSummary[];
+  readyForPickup: VendorOrderSummary[];
+  recent: VendorOrderSummary[];
+};
+
+export interface VendorOrdersGateway {
+  load(): Promise<VendorOrdersSnapshot>;
+
+  accept(orderId: string): Promise<void>;
+  reject(orderId: string, reason: string): Promise<void>;
+  startPreparation(orderId: string): Promise<void>;
+  markReady(orderId: string): Promise<void>;
+}
+

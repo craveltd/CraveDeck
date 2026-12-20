@@ -1,0 +1,103 @@
+﻿import { create } from "zustand";
+
+export type BranchLocationSource =
+  | "address-search"
+  | "device"
+  | null;
+
+export type Coordinates = {
+  latitude: number;
+  longitude: number;
+  accuracyMeters?: number;
+};
+
+type VendorOnboardingDraftState = {
+  restaurantName: string;
+  businessType: string;
+
+  branchName: string;
+  branchAddress: string;
+
+  branchLocation: Coordinates | null;
+  branchLocationSource: BranchLocationSource;
+
+  pickupLocation: Coordinates | null;
+  pickupInstructions: string;
+
+  setRestaurant: (details: {
+    restaurantName: string;
+    businessType: string;
+  }) => void;
+
+  setBranchIdentity: (details: {
+    branchName: string;
+    branchAddress: string;
+  }) => void;
+
+  setBranchLocation: (
+    location: Coordinates,
+    source: Exclude<BranchLocationSource, null>
+  ) => void;
+
+  clearBranchLocation: () => void;
+
+  setPickupLocation: (location: Coordinates) => void;
+  setPickupInstructions: (instructions: string) => void;
+
+  reset: () => void;
+};
+
+const initialState = {
+  restaurantName: "",
+  businessType: "",
+
+  branchName: "",
+  branchAddress: "",
+
+  branchLocation: null,
+  branchLocationSource: null as BranchLocationSource,
+
+  pickupLocation: null,
+  pickupInstructions: "",
+};
+
+export const useVendorOnboardingDraft =
+  create<VendorOnboardingDraftState>((set) => ({
+    ...initialState,
+
+    setRestaurant: ({ restaurantName, businessType }) =>
+      set({
+        restaurantName,
+        businessType,
+      }),
+
+    setBranchIdentity: ({ branchName, branchAddress }) =>
+      set({
+        branchName,
+        branchAddress,
+      }),
+
+    setBranchLocation: (location, source) =>
+      set({
+        branchLocation: location,
+        branchLocationSource: source,
+      }),
+
+    clearBranchLocation: () =>
+      set({
+        branchLocation: null,
+        branchLocationSource: null,
+      }),
+
+    setPickupLocation: (location) =>
+      set({
+        pickupLocation: location,
+      }),
+
+    setPickupInstructions: (pickupInstructions) =>
+      set({
+        pickupInstructions,
+      }),
+
+    reset: () => set(initialState),
+  }));

@@ -1,0 +1,31 @@
+﻿import { useEffect } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+import MainWorkspace from "./components/views/MainWorkspace";
+import LoginPage from "./features/auth/pages/LoginPage";
+import { startLiveSimulation } from "./stores/useCraveStore";
+
+function App() {
+  useEffect(() => {
+    startLiveSimulation();
+  }, []);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="*"
+          element={
+            <div className="min-h-screen bg-background text-foreground">
+              <MainWorkspace />
+            </div>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
