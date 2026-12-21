@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "preview": "vite preview --host 0.0.0.0",
-    "build:watch": "vite build --watch > build.log 2>&1"
+    "build:watch": "vite build --watch > build.log 2>&1",
+    "desktop:dev": "concurrently -k -n web,app \"npm run dev\" \"wait-on tcp:127.0.0.1:3000 && cross-env ELECTRON_START_URL=http://127.0.0.1:3000 electron .\"",
+    "desktop:start": "tsc -b && vite build && electron .",
+    "desktop:build": "tsc -b && vite build && electron-builder --win"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -79,6 +82,10 @@
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.3",
     "autoprefixer": "^10.4.21",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.36.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
@@ -89,6 +96,33 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.44.0",
     "vite": "^5.4.11",
-    "vite-plugin-checker": "^0.10.3"
+    "vite-plugin-checker": "^0.10.3",
+    "wait-on": "^9.5.1"
+  },
+  "description": "Crave Deck, the vendor workspace for Crave",
+  "author": "Crave",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.crave.deck",
+    "productName": "Crave Deck",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
   }
 }

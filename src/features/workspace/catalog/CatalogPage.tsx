@@ -1,4 +1,5 @@
-﻿import {
+﻿import { RevealText } from "../../../design-system/motion/Motion";
+import {
   AlertCircle,
   Check,
   ChevronRight,
@@ -1140,11 +1141,9 @@ export default function CatalogPage({
                 Catalog
               </p>
 
-              <h1 className="mt-2 max-w-[850px] font-serif text-[50px] font-semibold leading-[1.01] tracking-[-0.048em] lg:text-[58px]">
-                Make the menu unmistakably yours.
-              </h1>
+              <RevealText as="h1" className="mt-2 max-w-[850px] font-serif text-[50px] font-semibold leading-[1.01] tracking-[-0.048em] lg:text-[58px]" text="Make the menu unmistakably yours." />
 
-              <p className="mt-3 max-w-[660px] text-[15px] leading-6 text-[var(--crave-silver-600)]">
+              <p className="crave-fade-late mt-3 max-w-[660px] text-[15px] leading-6 text-[var(--crave-silver-600)]">
                 Singles, delicacies and complete
                 meals stay visually recognizable
                 everywhere Crave uses them.

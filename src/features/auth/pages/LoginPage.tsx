@@ -1,4 +1,5 @@
-﻿import { ArrowRight, Eye, EyeOff } from "lucide-react";
+﻿import { RevealText } from "../../../design-system/motion/Motion";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -27,7 +28,7 @@ export default function LoginPage() {
   return (
     <main className="min-h-[100dvh] bg-background text-foreground">
       <div className="grid min-h-[100dvh] lg:grid-cols-[0.88fr_1.12fr]">
-        <section className="relative flex min-h-[100dvh] flex-col border-r border-border px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
+        <section className="relative flex min-h-[100dvh] flex-col border-r border-border bg-surface-interactive px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
           <header className="flex items-center">
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-bold tracking-[-0.045em]">
@@ -41,22 +42,20 @@ export default function LoginPage() {
           </header>
 
           <div className="flex flex-1 items-center">
-            <div className="w-full max-w-[420px] py-14">
+            <div className="w-full max-w-[484px] my-6 rounded-[28px] border border-border bg-card p-8 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
               <div className="mb-9">
                 <p className="mb-3 text-sm font-medium text-muted-foreground">
                   Welcome back
                 </p>
 
-                <h1 className="max-w-sm text-[42px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[50px]">
-                  Your restaurant is waiting.
-                </h1>
+                <RevealText as="h1" className="max-w-sm text-[42px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[50px]" text="Your restaurant is waiting." />
 
-                <p className="mt-4 max-w-[350px] text-[15px] leading-6 text-muted-foreground">
+                <p className="crave-fade-late mt-4 max-w-[350px] text-[15px] leading-6 text-muted-foreground">
                   See what needs attention, what is moving, and what can wait.
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="crave-stagger space-y-5">
                 <div>
                   <label
                     htmlFor="identity"
@@ -73,7 +72,7 @@ export default function LoginPage() {
                     type="text"
                     autoComplete="username"
                     placeholder="you@restaurant.com"
-                    className="h-12 w-full rounded-xl border border-border bg-card px-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                    className="h-12 w-full rounded-xl border border-input bg-surface-subtle focus:bg-card px-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                   />
                 </div>
 
@@ -94,7 +93,7 @@ export default function LoginPage() {
                       type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
                       placeholder="Enter your password"
-                      className="h-12 w-full rounded-xl border border-border bg-card px-4 pr-12 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                      className="h-12 w-full rounded-xl border border-input bg-surface-subtle focus:bg-card px-4 pr-12 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                     />
 
                     <button
@@ -122,7 +121,7 @@ export default function LoginPage() {
 
                 <button
                   type="submit"
-                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                  className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 disabled:shadow-none"
                 >
                   Enter Crave Deck
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

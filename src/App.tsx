@@ -1,5 +1,12 @@
+import DesktopBridge from "./desktop/DesktopBridge";
 import { lazy, Suspense, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 
 import BranchSetupPage from "./features/auth/pages/BranchSetupPage";
 import LoginPage from "./features/auth/pages/LoginPage";
@@ -37,9 +44,22 @@ function Lazy({ label, children }: { label: string; children: ReactNode }) {
   return <Suspense fallback={<Loading label={label} />}>{children}</Suspense>;
 }
 
+function PageEnter({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const inWorkspace = ["/today", "/orders", "/catalog"].includes(pathname);
+
+  return (
+    <div key={pathname} className={inWorkspace ? undefined : "crave-page"}>
+      {children}
+    </div>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <DesktopBridge />
+      <PageEnter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
@@ -100,6 +120,7 @@ function App() {
         <Route path="/" element={<Navigate to="/today" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      </PageEnter>
     </BrowserRouter>
   );
 }

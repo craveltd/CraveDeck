@@ -1,4 +1,5 @@
-﻿import {
+﻿import { RevealText } from "../../../design-system/motion/Motion";
+import {
   ArrowLeft,
   Check,
   LocateFixed,
@@ -294,7 +295,7 @@ export default function PickupLocationPage() {
   return (
     <main className="min-h-[100dvh] bg-background text-foreground">
       <div className="grid min-h-[100dvh] lg:grid-cols-[0.78fr_1.22fr]">
-        <section className="relative flex min-h-[100dvh] flex-col border-r border-border px-6 py-7 sm:px-10 lg:px-12 xl:px-16">
+        <section className="relative flex min-h-[100dvh] flex-col border-r border-border bg-surface-interactive px-6 py-7 sm:px-10 lg:px-12 xl:px-16">
           <header className="flex items-center justify-between">
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-bold tracking-[-0.045em]">
@@ -317,17 +318,16 @@ export default function PickupLocationPage() {
           </header>
 
           <div className="flex flex-1 items-center">
-            <div className="w-full max-w-[430px] py-10">
+            <div className="w-full max-w-[494px] my-6 rounded-[28px] border border-border bg-card p-8 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
               <div className="mb-7">
                 <div className="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-surface-subtle">
                   <MapPin className="h-5 w-5" />
                 </div>
 
-                <h1 className="text-[40px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[48px]">
-                  Exact pickup point.
-                </h1>
+                <span className="mb-4 block w-fit rounded-full bg-surface-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Step 4</span>
+                <RevealText as="h1" className="text-[40px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[48px]" text="Exact pickup point." />
 
-                <p className="mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
+                <p className="crave-fade-late mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
                   Put the pin where a rider should actually meet you.
                 </p>
               </div>
@@ -390,7 +390,7 @@ export default function PickupLocationPage() {
                         }}
                         autoComplete="street-address"
                         placeholder="Road, landmark or business name"
-                        className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card px-4 text-sm outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                        className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-surface-subtle focus:bg-card px-4 text-sm outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                       />
 
                       <button
@@ -463,13 +463,13 @@ export default function PickupLocationPage() {
 
               <form
                 onSubmit={handleConfirm}
-                className="space-y-5"
+                className="crave-stagger space-y-5"
               >
                 <button
                   type="button"
                   onClick={useCurrentLocation}
                   disabled={isLocating}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold transition hover:bg-surface-interactive disabled:cursor-wait disabled:opacity-60"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-input bg-surface-subtle focus:bg-card px-4 text-sm font-semibold transition hover:bg-surface-interactive disabled:cursor-wait disabled:opacity-60"
                 >
                   <LocateFixed className="h-4 w-4" />
 
@@ -500,7 +500,7 @@ export default function PickupLocationPage() {
                     }}
                     rows={3}
                     placeholder="e.g. Side gate beside the pharmacy"
-                    className="w-full resize-none rounded-xl border border-border bg-card px-4 py-3 text-sm leading-5 text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                    className="w-full resize-none rounded-xl border border-input bg-surface-subtle focus:bg-card px-4 py-3 text-sm leading-5 text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                   />
                 </div>
 
@@ -543,7 +543,7 @@ export default function PickupLocationPage() {
                 <button
                   type="submit"
                   disabled={!candidate}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 disabled:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <MapPin className="h-4 w-4" />
                   Confirm this pickup point

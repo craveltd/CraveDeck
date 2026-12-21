@@ -1,5 +1,6 @@
 ﻿@import "tailwindcss";
 @import "./design-system/tokens/theme.css";
+@import "./design-system/motion/motion.css";
 
 @custom-variant dark (&:is(.dark *));
 

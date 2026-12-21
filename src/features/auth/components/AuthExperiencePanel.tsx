@@ -1,4 +1,5 @@
-﻿import {
+﻿import { CountUp } from "../../../design-system/motion/Motion";
+import {
   Check,
   MapPin,
   Timer,
@@ -36,7 +37,7 @@ export default function AuthExperiencePanel() {
       </header>
 
       <div className="relative flex flex-1 flex-col justify-center px-12 pb-12 xl:px-16">
-        <div className="max-w-[650px]">
+        <div className="max-w-[650px] crave-stagger">
           <div className="mb-3 flex items-center gap-2">
             <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
             <span className="text-sm font-medium text-primary-foreground/60">
@@ -50,27 +51,21 @@ export default function AuthExperiencePanel() {
 
           <div className="mt-10 grid grid-cols-3 border-y border-primary-foreground/15 py-6">
             <div>
-              <div className="text-3xl font-semibold tracking-[-0.04em]">
-                9
-              </div>
+              <div className="text-3xl font-semibold tracking-[-0.04em]"><CountUp value={9} /></div>
               <div className="mt-1 text-sm text-primary-foreground/50">
                 preparing
               </div>
             </div>
 
             <div>
-              <div className="text-3xl font-semibold tracking-[-0.04em]">
-                2
-              </div>
+              <div className="text-3xl font-semibold tracking-[-0.04em]"><CountUp value={2} /></div>
               <div className="mt-1 text-sm text-primary-foreground/50">
                 ready
               </div>
             </div>
 
             <div>
-              <div className="text-3xl font-semibold tracking-[-0.04em]">
-                3
-              </div>
+              <div className="text-3xl font-semibold tracking-[-0.04em]"><CountUp value={3} /></div>
               <div className="mt-1 text-sm text-primary-foreground/50">
                 riders inbound
               </div>
@@ -78,7 +73,7 @@ export default function AuthExperiencePanel() {
           </div>
 
           <div className="mt-10 grid gap-3">
-            <article className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.04] p-5">
+            <article className="crave-slide-in rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.04] p-5">
               <div className="flex items-start justify-between gap-6">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -128,10 +123,10 @@ export default function AuthExperiencePanel() {
 
               <div className="flex items-center gap-3">
                 <div className="h-1.5 w-28 overflow-hidden rounded-full bg-primary-foreground/10">
-                  <div className="h-full w-[78%] rounded-full bg-primary-foreground/70" />
+                  <div className="crave-bar-fill h-full w-[78%] rounded-full bg-primary-foreground/70" />
                 </div>
 
-                <span className="font-semibold">78%</span>
+                <span className="font-semibold"><CountUp value={78} />%</span>
               </div>
             </div>
           </div>

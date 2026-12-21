@@ -1,4 +1,5 @@
-﻿import {
+﻿import { RevealText } from "../../../design-system/motion/Motion";
+import {
   AlertCircle,
   Bike,
   Check,
@@ -437,18 +438,16 @@ export default function OrdersPage({
       profileInitials="VO"
     >
       <main className="px-8 pb-12 pt-8 lg:px-12 xl:px-14">
-        <div className="mx-auto max-w-[1380px]">
+        <div className="mx-auto max-w-[1380px] crave-stagger">
           <section className="flex items-end justify-between gap-8">
             <div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[var(--crave-silver-600)]">
                 Orders
               </p>
 
-              <h1 className="mt-2 font-serif text-[50px] font-semibold leading-[1.02] tracking-[-0.045em] lg:text-[58px]">
-                Keep the kitchen moving.
-              </h1>
+              <RevealText as="h1" className="mt-2 font-serif text-[50px] font-semibold leading-[1.02] tracking-[-0.045em] lg:text-[58px]" text="Keep the kitchen moving." />
 
-              <p className="mt-2 text-[16px] text-[var(--crave-silver-600)]">
+              <p className="crave-fade-late mt-2 text-[16px] text-[var(--crave-silver-600)]">
                 Decisions first. Preparation next. Rider handoff when it's ready.
               </p>
             </div>

@@ -1,4 +1,5 @@
-﻿import {
+﻿import { RevealText } from "../../../design-system/motion/Motion";
+import {
   ArrowLeft,
   ArrowRight,
   MapPin,
@@ -62,7 +63,7 @@ export default function BranchSetupPage() {
   return (
     <main className="min-h-[100dvh] bg-background text-foreground">
       <div className="grid min-h-[100dvh] lg:grid-cols-[0.88fr_1.12fr]">
-        <section className="relative flex min-h-[100dvh] flex-col border-r border-border px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
+        <section className="relative flex min-h-[100dvh] flex-col border-r border-border bg-surface-interactive px-6 py-7 sm:px-10 lg:px-14 xl:px-20">
           <header className="flex items-center justify-between">
             <div className="flex items-baseline gap-2">
               <span className="text-lg font-bold tracking-[-0.045em]">
@@ -87,17 +88,16 @@ export default function BranchSetupPage() {
           </header>
 
           <div className="flex flex-1 items-center">
-            <div className="w-full max-w-[440px] py-12">
+            <div className="w-full max-w-[504px] my-6 rounded-[28px] border border-border bg-card p-8 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
               <div className="mb-8">
                 <div className="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-surface-subtle">
                   <MapPin className="h-5 w-5" />
                 </div>
 
-                <h1 className="text-[42px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[50px]">
-                  Your first branch.
-                </h1>
+                <span className="mb-4 block w-fit rounded-full bg-surface-subtle px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Step 3</span>
+                <RevealText as="h1" className="text-[42px] font-semibold leading-[1.04] tracking-[-0.05em] sm:text-[50px]" text="Your first branch." />
 
-                <p className="mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
+                <p className="crave-fade-late mt-4 max-w-sm text-[15px] leading-6 text-muted-foreground">
                   Add the branch customers and your team
                   would recognize. We'll set the exact
                   rider pickup point next.
@@ -106,7 +106,7 @@ export default function BranchSetupPage() {
 
               <form
                 onSubmit={handleSubmit}
-                className="space-y-5"
+                className="crave-stagger space-y-5"
               >
                 <div>
                   <label
@@ -129,7 +129,7 @@ export default function BranchSetupPage() {
                       }
                       type="text"
                       placeholder="e.g. Elelenwo"
-                      className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                      className="h-12 w-full rounded-xl border border-input bg-surface-subtle focus:bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                     />
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export default function BranchSetupPage() {
                       type="text"
                       placeholder="e.g. 50 Old Refinery Road, Elelenwo"
                       autoComplete="street-address"
-                      className="h-12 w-full rounded-xl border border-border bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
+                      className="h-12 w-full rounded-xl border border-input bg-surface-subtle focus:bg-card pl-11 pr-4 text-sm text-card-foreground outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/15"
                     />
                   </div>
 
@@ -177,7 +177,7 @@ export default function BranchSetupPage() {
 
                 <button
                   type="submit"
-                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                  className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 disabled:shadow-none"
                 >
                   Confirm pickup on map
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

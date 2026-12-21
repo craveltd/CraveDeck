@@ -1,4 +1,5 @@
-﻿import {
+﻿import { CountUp, RevealText } from "../../../design-system/motion/Motion";
+import {
   AlertCircle,
   Bike,
   Check,
@@ -254,17 +255,15 @@ export default function TodayPage({
       profileInitials="VO"
     >
       <main className="px-8 pb-8 pt-8 lg:px-12 xl:px-14">
-        <div className="mx-auto max-w-[1380px]">
+        <div className="mx-auto max-w-[1380px] crave-stagger">
           <section>
             <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[var(--crave-silver-600)]">
               Today
             </p>
 
-            <h1 className="mt-2 max-w-[900px] font-serif text-[50px] font-semibold leading-[1.02] tracking-[-0.045em] lg:text-[58px]">
-              {headline(snapshot)}
-            </h1>
+            <RevealText as="h1" className="mt-2 max-w-[900px] font-serif text-[50px] font-semibold leading-[1.02] tracking-[-0.045em] lg:text-[58px]" text={headline(snapshot)} />
 
-            <p className="mt-2 text-[16px] text-[var(--crave-silver-600)]">
+            <p className="crave-fade-late mt-2 text-[16px] text-[var(--crave-silver-600)]">
               Here's what's happening at{" "}
               {snapshot.branch.branchName} right now.
             </p>
@@ -281,7 +280,7 @@ export default function TodayPage({
 
               <div>
                 <p className="font-serif text-[28px] font-semibold leading-none">
-                  {snapshot.preparingCount}
+                  <CountUp value={snapshot.preparingCount} />
                 </p>
                 <p className="mt-1.5 text-sm text-[var(--crave-silver-600)]">
                   Preparing
@@ -299,7 +298,7 @@ export default function TodayPage({
 
               <div>
                 <p className="font-serif text-[28px] font-semibold leading-none">
-                  {snapshot.readyForPickupCount}
+                  <CountUp value={snapshot.readyForPickupCount} />
                 </p>
                 <p className="mt-1.5 text-sm text-[var(--crave-silver-600)]">
                   Ready
@@ -315,7 +314,7 @@ export default function TodayPage({
 
               <div>
                 <p className="font-serif text-[28px] font-semibold leading-none">
-                  {snapshot.ridersInboundCount}
+                  <CountUp value={snapshot.ridersInboundCount} />
                 </p>
                 <p className="mt-1.5 text-sm text-[var(--crave-silver-600)]">
                   Riders inbound
